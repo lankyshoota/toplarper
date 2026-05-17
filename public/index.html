@@ -577,11 +577,18 @@ async function submit() {
     if (G.qi >= p.qs.length) {
       setTimeout(() => nextLevel(), 2000);
     } else {
-      setTimeout(() => {
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn';
+      nextBtn.style.marginTop = '8px';
+      nextBtn.textContent = 'Continue →';
+      nextBtn.onclick = () => {
         document.getElementById('fb-zone').innerHTML = '';
+        document.getElementById('ans').value = '';
+        document.getElementById('ctr').textContent = '0';
         refreshUI();
         G.busy = false;
-      }, 2200);
+      };
+      document.getElementById('fb-zone').appendChild(nextBtn);
     }
     return;
   }
@@ -599,13 +606,21 @@ async function submit() {
   G.qi++;
 
   if (G.qi >= p.qs.length) {
-    setTimeout(() => nextLevel(), 1800);
+    setTimeout(() => nextLevel(), 4000);
   } else {
-    setTimeout(() => {
+    // Show next button instead of auto-advancing
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn btn-primary';
+    nextBtn.style.marginTop = '8px';
+    nextBtn.textContent = 'Next question →';
+    nextBtn.onclick = () => {
       document.getElementById('fb-zone').innerHTML = '';
+      document.getElementById('ans').value = '';
+      document.getElementById('ctr').textContent = '0';
       refreshUI();
       G.busy = false;
-    }, 1800);
+    };
+    document.getElementById('fb-zone').appendChild(nextBtn);
   }
 }
 
