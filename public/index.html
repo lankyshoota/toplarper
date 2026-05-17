@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopLarper</title>
+<meta name="description" content="Stay in character or get exposed. The judge decides.">
+<meta property="og:title" content="TopLarper">
+<meta property="og:description" content="Can you larp your way to the top? Stay in character or get exposed.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #7F77DD;
+    --accent2: #5DCAA5;
+    --accent-dark: #534AB7;
+    --danger: #E24B4A;
+    --warn: #EF9F27;
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --surface2: #f1f0eb;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a1a;
+    --text2: #666;
+    --text3: #999;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111;
+      --surface: #1c1c1e;
+      --surface2: #2c2c2e;
+      --border: rgba(255,255,255,0.1);
+      --text: #f2f2f2;
+      --text2: #aaa;
+      --text3: #666;
+    }
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  #app { width: 100%; max-width: 520px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .logo-row { display: flex; align-items: baseline; gap: 7px; margin-bottom: 4px; }
+  .logo { font-size: 28px; font-weight: 700; letter-spacing: -1px; color: var(--text); }
+  .logo-g {
+    background: linear-gradient(90deg, #7F77DD, #5DCAA5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .beta {
+    font-size: 10px;
+    font-weight: 600;
+    color: #534AB7;
+    background: #EEEDFE;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: .06em;
+  }
+  .tagline { font-size: 14px; color: var(--text2); margin-bottom: 2rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #7F77DD, #5DCAA5);
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 13px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all .15s;
+    text-align: center;
+    font-family: inherit;
+    margin-bottom: 8px;
+    text-decoration: none;
+  }
+  .btn:last-child { margin-bottom: 0; }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #7F77DD, #5DCAA5);
+    color: white;
+    border-color: transparent;
+  }
+  .btn-primary:hover { opacity: .92; background: linear-gradient(135deg, #7F77DD, #5DCAA5); }
+  .btn-sm { width: auto; display: inline-block; padding: 8px 14px; font-size: 13px; margin-bottom: 0; }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    letter-spacing: .03em;
+  }
+  .p-easy { background: #EAF3DE; color: #3B6D11; }
+  .p-med { background: #FAEEDA; color: #854F0B; }
+  .p-hard { background: #FCEBEB; color: #A32D2D; }
+  .p-elite { background: #EEEDFE; color: #3C3489; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .stat {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-n { font-size: 20px; font-weight: 700; color: var(--text); }
+  .stat-l { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .progress { height: 3px; background: var(--surface2); border-radius: 2px; margin-bottom: 1.25rem; }
+  .prog-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7F77DD, #5DCAA5);
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .lives { display: flex; gap: 5px; align-items: center; }
+  .heart { font-size: 16px; transition: opacity .2s; }
+  .heart.lost { opacity: .18; }
+  .lvl-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: #534AB7;
+    background: #EEEDFE;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .persona-name { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .persona-bio { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+  .q-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--accent);
+  }
+  .q-txt { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .q-hint { font-size: 12px; color: var(--text3); }
+
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    resize: none;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    margin-bottom: 6px;
+    transition: border-color .15s;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .ctr { font-size: 12px; color: var(--text3); text-align: right; margin-bottom: 10px; }
+
+  .fb {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    margin-bottom: 1rem;
+    line-height: 1.55;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .fb-icon { font-size: 18px; flex-shrink: 0; }
+  .fb-good { background: #EAF3DE; color: #27500A; }
+  .fb-bad { background: #FCEBEB; color: #791F1F; }
+  .fb-mid { background: #FAEEDA; color: #633806; }
+  .fb-err { background: #EEEDFE; color: #3C3489; }
+
+  .judging {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--text2);
+    font-size: 14px;
+  }
+  .dots { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .dots span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+  .lvl-up {
+    background: #EEEDFE;
+    border: 1px solid #AFA9EC;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    animation: popIn .3s ease;
+  }
+  @keyframes popIn { from{transform:scale(.95);opacity:0} to{transform:scale(1);opacity:1} }
+  .lvl-up-title { font-size: 22px; font-weight: 700; color: #3C3489; margin-bottom: 4px; }
+  .lvl-up-sub { font-size: 13px; color: #534AB7; }
+
+  .score-big {
+    font-size: 56px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #7F77DD, #5DCAA5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    text-align: center;
+    margin: 1rem 0 4px;
+  }
+  .score-lbl { text-align: center; font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
+
+  .share-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-size: 13px;
+    color: var(--text2);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    line-height: 1.8;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+  }
+
+  input[type="text"], input:not([type]) {
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    margin-bottom: 8px;
+    transition: border-color .15s;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-rank { font-size: 13px; color: var(--text3); width: 26px; flex-shrink: 0; }
+  .lb-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+  .lb-meta { font-size: 12px; color: var(--text3); margin-right: 6px; }
+  .lb-score { font-size: 14px; font-weight: 700; color: var(--accent-dark); }
+
+  .empty { text-align: center; padding: 2.5rem; color: var(--text3); font-size: 14px; }
+
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .feat { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <div id="home" class="screen active">
+    <div class="logo-row">
+      <div class="logo">Top<span class="logo-g">Larper</span></div>
+      <span class="beta">beta</span>
+    </div>
+    <p class="tagline">Stay in character or get exposed.</p>
+    <div class="card">
+      <p style="font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:0">
+        You get assigned a random persona. Answer rapid-fire questions without breaking character.
+        Every answer is judged on how specific and convincing you are. You have 3 lives.
+        Generic answers won't survive. How high can you score?
+      </p>
+      <div class="feat-grid">
+        <div class="feat"><div class="dot"></div>Random persona every game</div>
+        <div class="feat"><div class="dot" style="background:#5DCAA5"></div>3 lives — use them wisely</div>
+        <div class="feat"><div class="dot"></div>Streak multiplier up to x3</div>
+        <div class="feat"><div class="dot" style="background:#5DCAA5"></div>Shareable score card</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">Start larping →</button>
+    <button class="btn" onclick="showLB()">Leaderboard 🏆</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="screen">
+    <div class="header-row">
+      <div class="logo-row" style="margin-bottom:0">
+        <div class="logo" style="font-size:20px">Top<span class="logo-g">Larper</span></div>
+        <span class="beta">beta</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="lives">
+          <span class="heart" id="h1">♥</span>
+          <span class="heart" id="h2">♥</span>
+          <span class="heart" id="h3">♥</span>
+        </div>
+        <div class="lvl-pill">Lvl <span id="g-lvl">1</span></div>
+      </div>
+    </div>
+    <div class="progress"><div class="prog-fill" id="g-prog" style="width:0%"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="g-score">0</div><div class="stat-l">Score</div></div>
+      <div class="stat"><div class="stat-n" id="g-q">1/5</div><div class="stat-l">Question</div></div>
+      <div class="stat"><div class="stat-n" id="g-streak">0</div><div class="stat-l">Streak</div></div>
+      <div class="stat"><div class="stat-n" id="g-mult">x1</div><div class="stat-l">Multiplier</div></div>
+    </div>
+    <div id="lvl-banner" style="display:none" class="lvl-up">
+      <div class="lvl-up-title" id="lvl-title">Level 2</div>
+      <div class="lvl-up-sub" id="lvl-sub">Difficulty increasing</div>
+    </div>
+    <div class="card" id="persona-card">
+      <div class="pill p-easy" id="g-tier">Beginner</div>
+      <div class="persona-name" id="g-pname">—</div>
+      <div class="persona-bio" id="g-pbio">—</div>
+    </div>
+    <div class="q-box">
+      <div class="q-txt" id="g-qtxt">Loading...</div>
+      <div class="q-hint">Be specific. Vague answers get you caught.</div>
+    </div>
+    <div id="fb-zone"></div>
+    <div id="input-zone">
+      <textarea id="ans" placeholder="Type your answer..." maxlength="400" oninput="onType()"></textarea>
+      <div class="ctr"><span id="ctr">0</span>/400</div>
+      <button class="btn btn-primary" id="sub-btn" onclick="submit()">Submit answer →</button>
+    </div>
+    <div id="judge-zone" style="display:none">
+      <div class="judging">Judging your answer<div class="dots"><span></span><span></span><span></span></div></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div class="logo-row" style="margin-bottom:4px">
+      <div class="logo" style="font-size:20px">Top<span class="logo-g">Larper</span></div>
+      <span class="beta">beta</span>
+    </div>
+    <p class="tagline" id="r-tag">Game over</p>
+    <div class="card">
+      <div class="score-big" id="r-score">0</div>
+      <div class="score-lbl">LarpScore</div>
+      <div class="stats" style="margin-bottom:0">
+        <div class="stat"><div class="stat-n" id="r-lvl">1</div><div class="stat-l">Level</div></div>
+        <div class="stat"><div class="stat-n" id="r-qs">0</div><div class="stat-l">Passed</div></div>
+        <div class="stat"><div class="stat-n" id="r-streak">0</div><div class="stat-l">Streak</div></div>
+        <div class="stat"><div class="stat-n" id="r-lives">0</div><div class="stat-l">Lives left</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text)">Share your score</p>
+      <div class="share-box" id="share-txt"></div>
+      <button class="btn" onclick="copyShare()">📋 Copy to share</button>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text)">Save to leaderboard</p>
+      <input id="r-name" placeholder="Your name or username" maxlength="20">
+      <button class="btn btn-primary" onclick="saveScore()">Save score</button>
+      <button class="btn" onclick="fullReset()">Play again →</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="lb" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.5rem">
+      <button class="btn btn-sm" onclick="showScreen('home')">← Back</button>
+      <div class="logo-row" style="margin-bottom:0">
+        <div class="logo" style="font-size:20px">Top<span class="logo-g">Larper</span></div>
+        <span class="beta">beta</span>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Top larpers — all time</p>
+    <div id="lb-list"></div>
+    <button class="btn btn-primary" style="margin-top:1rem" onclick="fullReset()">Play now →</button>
+  </div>
+
+</div>
+
+<script>
+const PERSONAS = [
+  {name:"College frat guy",bio:"Sigma Chi at a big state school. Parents pay for everything including the Jeep. Calls himself a finance major but hasn't been to class in three weeks.",tier:"easy",qs:["What did you do last weekend — give me the full story.","What's your major and what do you actually plan to do with it?","You just matched with someone on Hinge. What's your opener?","What do you spend most of your money on?","It's 2am on a Wednesday. Where are you?"]},
+  {name:"Crypto bro",bio:"Made $200k on Dogecoin in 2021, lost 80% of it. Still tells everyone he's 'in the space.' Does 'Web3 consulting' from a studio apartment he can barely afford.",tier:"easy",qs:["Walk me through your typical workday.","What are you holding right now and why?","Your parents ask what you do for work. What do you say?","What's the last big win you had?","Where do you see yourself financially in two years?"]},
+  {name:"Fitness influencer",bio:"Posts gym content twice daily, eats exactly 214g of protein, has 52k followers, and is sponsored by a brand whose products she quietly returned after the first week.",tier:"easy",qs:["Walk me through everything you ate today.","Someone asks how you got abs. What do you tell them?","Your engagement dropped 20% this month. What's your plan?","What do you actually think about rest days?","A follower DMs asking for a personalized plan. What do you say?"]},
+  {name:"NYC finance bro",bio:"Analyst at a mid-size hedge fund in Midtown. Wears a Submariner. Takes black cars everywhere. Has eaten at the same three restaurants for two years and considers this sophisticated.",tier:"medium",qs:["Walk me through your morning before you got to the office.","What's the most expensive thing you bought yourself recently?","Someone at a bar asks what you do. How do you explain it?","What do you do on a rare free Saturday?","Your college friend says he's 'doing pretty well' at his startup. Your reaction?"]},
+  {name:"LA streetwear kid",bio:"Camps out for every drop, resells Supreme at 3x, owns seven pairs of Jordans he'll never wear. His entire identity is his Instagram grid and he knows it.",tier:"medium",qs:["Describe exactly what you're wearing right now, head to toe.","What's the most you've ever spent on a single piece? What was it?","Someone shows up in fake Yeezys. How do you handle it?","What's the grail you're still hunting for?","How do you decide what to keep vs resell?"]},
+  {name:"Trust fund art kid",bio:"Fine Arts at NYU, fully funded by his parents. Lives in Bushwick. Owns three film cameras he barely uses. Has strong opinions about galleries he's visited twice.",tier:"medium",qs:["What are you working on right now — describe the actual piece.","Your last show — how did it go, who came, what sold?","What artists are you actually paying attention to right now?","Someone asks if you'll ever get a real job. What do you say?","Describe your apartment and workspace in detail."]},
+  {name:"Old money heir",bio:"Family wealth spans four generations. Summered in Nantucket her whole life. Attended boarding school. Has never checked a price tag. Considers 'new money' a genuine character flaw.",tier:"hard",qs:["Describe a typical summer growing up.","Your family 'does something' — what exactly, and for how long?","Someone at a party mentions they just bought a Tesla. Your genuine reaction?","What do you drive and how did you end up with it?","What was the last thing you bought that even felt like a splurge?"]},
+  {name:"Silicon Valley founder",bio:"Raised a $10M Series A for a B2B SaaS company 'disrupting workflow automation.' 23 employees. Works out of a WeWork. Says 'learner' instead of 'mistake.'",tier:"hard",qs:["Give me your one-minute pitch right now.","Walk me through how you convinced your lead investor.","What's your biggest learner from the last six months?","A senior engineer just quit. How do you handle it?","What's your runway and what are you optimizing for this quarter?"]},
+  {name:"Self-made real estate mogul",bio:"Bought his first duplex at 22, now owns 14 units across three states. Reads Grant Cardone. Posts motivational content at 5am. Has said 'tenants pay my mortgage' completely unironically.",tier:"hard",qs:["How did you get your first property — the real story, not the polished version.","What does your current portfolio look like and what's actually cash flowing?","Someone asks how to get started with no money. What's your actual advice?","Describe the worst tenant situation you've ever dealt with.","What's your next move and the exact reasoning behind it?"]},
+  {name:"Celebrity chef",bio:"Two Michelin stars. Restaurant in the West Village. Cookbook. Netflix series. Trained under Thomas Keller. Has called MSG 'a shortcut for people with no palate' in a published interview.",tier:"elite",qs:["Walk me through your current tasting menu — every course.","A food critic calls your risotto 'technically proficient but emotionally empty.' Your response?","What ingredient is most misused in fine dining right now and why?","A line cook plated something incorrectly during service tonight. What happens?","What's the dish that actually defines you as a chef and what's the story?"]},
+  {name:"Political science PhD student",bio:"Third year at Georgetown. Dissertation on post-liberal democratic backsliding in Eastern Europe. Has a take on everything. Drinks too much coffee. Slightly insufferable at dinner parties.",tier:"elite",qs:["What's your dissertation actually about — explain it to someone who doesn't care.","What's a mainstream political opinion you think is completely wrong and why?","Someone brings up a pundit you despise at a party. How do you handle it?","What are you reading right now and what's your actual critique of it?","What do you want to do after the PhD, honestly?"]},
+];
+
+const TLABELS = {easy:"Beginner",medium:"Intermediate",hard:"Hard",elite:"Elite"};
+const TCLS = {easy:"p-easy",medium:"p-med",hard:"p-hard",elite:"p-elite"};
+const TMULT = {easy:1,medium:1.8,hard:3,elite:5};
+const TAGLINES = ["You got clocked.","The judge saw right through you.","Couldn't hold it together.","Should've done your research.","They knew immediately.","You fumbled that."];
+const LVL_TITLES = {2:"Level 2 — warming up",3:"Level 3 — intermediate personas",4:"Level 4 — getting serious",5:"Level 5 — hard mode",6:"Level 6 — elite territory",7:"Level 7 — almost no one gets here"};
+const LVL_SUBS = {2:"Intermediate personas unlocked",3:"Judge is watching much closer",4:"Generic answers won't survive",5:"Hard personas unlocked",6:"Elite tier unlocked — good luck",7:"You're actually good at this"};
+
+let scores = JSON.parse(localStorage.getItem('tl_scores') || '[]');
+let G = {};
+
+function freshG() {
+  return {persona:null,qi:0,score:0,streak:0,bestStreak:0,level:1,passed:0,lives:3,usedPersonas:[],busy:false,mult:1};
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function getPool(lvl) {
+  let pool;
+  if (lvl <= 2) pool = PERSONAS.filter(p => p.tier === 'easy');
+  else if (lvl <= 4) pool = PERSONAS.filter(p => p.tier === 'easy' || p.tier === 'medium');
+  else if (lvl <= 6) pool = PERSONAS.filter(p => p.tier === 'medium' || p.tier === 'hard');
+  else pool = PERSONAS.filter(p => p.tier === 'hard' || p.tier === 'elite');
+  const avail = pool.filter(p => !G.usedPersonas.includes(p.name));
+  return avail.length ? avail : pool;
+}
+
+function startGame() { G = freshG(); startRound(); }
+function fullReset() { G = freshG(); startRound(); }
+
+function startRound() {
+  const pool = getPool(G.level);
+  G.persona = pool[Math.floor(Math.random() * pool.length)];
+  G.usedPersonas.push(G.persona.name);
+  G.qi = 0; G.busy = false;
+  document.getElementById('fb-zone').innerHTML = '';
+  document.getElementById('ans').value = '';
+  document.getElementById('ctr').textContent = '0';
+  setInput(true);
+  document.getElementById('lvl-banner').style.display = 'none';
+  refreshUI();
+  showScreen('game');
+}
+
+function refreshUI() {
+  const p = G.persona;
+  document.getElementById('g-lvl').textContent = G.level;
+  document.getElementById('g-tier').textContent = TLABELS[p.tier];
+  document.getElementById('g-tier').className = 'pill ' + TCLS[p.tier];
+  document.getElementById('g-pname').textContent = p.name;
+  document.getElementById('g-pbio').textContent = p.bio;
+  document.getElementById('g-qtxt').textContent = p.qs[G.qi];
+  document.getElementById('g-score').textContent = G.score;
+  document.getElementById('g-q').textContent = `${G.qi + 1}/${p.qs.length}`;
+  document.getElementById('g-streak').textContent = G.streak;
+  document.getElementById('g-mult').textContent = 'x' + G.mult.toFixed(1);
+  document.getElementById('g-prog').style.width = (G.qi / p.qs.length * 100) + '%';
+  [1,2,3].forEach(i => {
+    document.getElementById('h'+i).className = 'heart' + (i > G.lives ? ' lost' : '');
+  });
+}
+
+function setInput(v) {
+  document.getElementById('input-zone').style.display = v ? 'block' : 'none';
+  document.getElementById('judge-zone').style.display = v ? 'none' : 'block';
+}
+
+function onType() { document.getElementById('ctr').textContent = document.getElementById('ans').value.length; }
+
+function showFB(msg, type, icon) {
+  document.getElementById('fb-zone').innerHTML = `<div class="fb fb-${type}"><div class="fb-icon">${icon}</div><span>${msg}</span></div>`;
+}
+
+async function submit() {
+  if (G.busy) return;
+  const ans = document.getElementById('ans').value.trim();
+  if (ans.length < 10) { showFB('Write at least a full sentence.', 'err', '⚠️'); return; }
+  G.busy = true;
+  setInput(false);
+  document.getElementById('fb-zone').innerHTML = '';
+
+  const p = G.persona;
+  const q = p.qs[G.qi];
+  let result = null;
+  let lastErr = '';
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch('/api/judge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ persona: p.name, bio: p.bio, question: q, answer: ans }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Server error');
+      if (typeof d.score !== 'number') throw new Error('Bad response');
+      result = d;
+      break;
+    } catch (e) {
+      lastErr = e.message;
+      if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+
+  if (!result) {
+    setInput(true);
+    showFB(`Could not reach the judge (${lastErr}). Hit Submit to retry.`, 'err', '📡');
+    G.busy = false;
+    return;
+  }
+
+  const basePoints = Math.round((result.score / 100) * 60 * TMULT[p.tier]);
+  const pts = Math.round(basePoints * G.mult);
+
+  setInput(true);
+  document.getElementById('ans').value = '';
+  document.getElementById('ctr').textContent = '0';
+
+  if (result.caught) {
+    G.lives--;
+    G.streak = 0;
+    G.mult = 1;
+    refreshUI();
+    showFB(result.feedback, 'bad', '❌');
+    if (G.lives <= 0) {
+      setTimeout(() => endGame(), 2200);
+      G.busy = false;
+      return;
+    }
+    G.qi++;
+    if (G.qi >= p.qs.length) {
+      setTimeout(() => nextLevel(), 2000);
+    } else {
+      setTimeout(() => {
+        document.getElementById('fb-zone').innerHTML = '';
+        refreshUI();
+        G.busy = false;
+      }, 2200);
+    }
+    return;
+  }
+
+  G.score += pts;
+  G.streak++;
+  G.passed++;
+  G.bestStreak = Math.max(G.bestStreak, G.streak);
+  G.mult = Math.min(3, 1 + Math.floor(G.streak / 3) * 0.5);
+  const multTxt = G.mult > 1 ? ` (x${G.mult.toFixed(1)} streak)` : '';
+  showFB(`+${pts} pts${multTxt} — ${result.feedback}`, result.score >= 68 ? 'good' : 'mid', result.score >= 68 ? '✅' : '⚡');
+  document.getElementById('g-score').textContent = G.score;
+  document.getElementById('g-streak').textContent = G.streak;
+  document.getElementById('g-mult').textContent = 'x' + G.mult.toFixed(1);
+  G.qi++;
+
+  if (G.qi >= p.qs.length) {
+    setTimeout(() => nextLevel(), 1800);
+  } else {
+    setTimeout(() => {
+      document.getElementById('fb-zone').innerHTML = '';
+      refreshUI();
+      G.busy = false;
+    }, 1800);
+  }
+}
+
+function nextLevel() {
+  G.level++;
+  document.getElementById('lvl-title').textContent = LVL_TITLES[G.level] || `Level ${G.level}`;
+  document.getElementById('lvl-sub').textContent = LVL_SUBS[G.level] || 'Difficulty increasing';
+  document.getElementById('lvl-banner').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('lvl-banner').style.display = 'none';
+    startRound();
+  }, 2200);
+}
+
+function endGame() {
+  document.getElementById('r-score').textContent = G.score;
+  document.getElementById('r-lvl').textContent = G.level;
+  document.getElementById('r-qs').textContent = G.passed;
+  document.getElementById('r-streak').textContent = G.bestStreak;
+  document.getElementById('r-lives').textContent = G.lives;
+  document.getElementById('r-tag').textContent = G.lives <= 0
+    ? TAGLINES[Math.floor(Math.random() * TAGLINES.length)]
+    : 'Nice run!';
+  document.getElementById('share-txt').textContent =
+    `TopLarper beta\n\nLarpScore: ${G.score}\nLevel: ${G.level}  |  Passed: ${G.passed}  |  Streak: ${G.bestStreak}\n\ntoplarper.gg`;
+  showScreen('result');
+}
+
+function copyShare() {
+  navigator.clipboard.writeText(document.getElementById('share-txt').textContent).catch(() => {});
+  const b = event.target.closest('button');
+  const orig = b.innerHTML;
+  b.innerHTML = '✅ Copied!';
+  setTimeout(() => { b.innerHTML = orig; }, 2000);
+}
+
+function saveScore() {
+  const name = document.getElementById('r-name').value.trim() || 'Anonymous';
+  scores.push({ name, score: G.score, level: G.level, passed: G.passed, streak: G.bestStreak, date: new Date().toLocaleDateString() });
+  scores.sort((a, b) => b.score - a.score);
+  scores = scores.slice(0, 100);
+  try { localStorage.setItem('tl_scores', JSON.stringify(scores)); } catch(e) {}
+  showLB();
+}
+
+function showLB() {
+  showScreen('lb');
+  const el = document.getElementById('lb-list');
+  if (!scores.length) { el.innerHTML = '<div class="empty">No scores yet — be the first.</div>'; return; }
+  const medals = ['🥇','🥈','🥉'];
+  el.innerHTML = scores.slice(0, 20).map((s, i) => `
+    <div class="lb-row">
+      <div class="lb-rank">${medals[i] || (i + 1)}</div>
+      <div class="lb-name">${s.name}</div>
+      <div class="lb-meta">Lvl ${s.level} · ${s.passed} passed</div>
+      <div class="lb-score">${s.score.toLocaleString()}</div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
